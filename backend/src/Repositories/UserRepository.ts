@@ -1,17 +1,11 @@
 import { db } from "../Infrastructure/config/firebase-admin.js";
 import type { User } from "../Entities/User.js";
 
-/**
- * Génère un ID unique pour un nouvel utilisateur
- */
 export async function GenerateIdAsync(): Promise<string> {
     const newDocRef = db.collection("users").doc();
     return newDocRef.id;
 }
 
-/**
- * Crée un nouvel utilisateur dans la base de données
- */
 export async function CreateUserAsync(user: User): Promise<void> {
     if (!user || !user.id || user.id.trim() === "") {
         throw new Error("L'utilisateur doit avoir un id valide.");
@@ -25,9 +19,6 @@ export async function CreateUserAsync(user: User): Promise<void> {
     console.log(`User ${user.id} créé en DB.`);
 }
 
-/**
- * Récupère un utilisateur par son ID
- */
 export async function GetByIdAsync(id: string): Promise<User | null> {
     const userRef = db.collection("users").doc(id);
     const doc = await userRef.get();
@@ -40,9 +31,6 @@ export async function GetByIdAsync(id: string): Promise<User | null> {
     return doc.data() as User;
 }
 
-/**
- * Récupère tous les utilisateurs
- */
 export async function GetAllAsync(): Promise<User[]> {
     const usersSnapshot = await db.collection("users").get();
     const users: User[] = [];
@@ -55,9 +43,6 @@ export async function GetAllAsync(): Promise<User[]> {
     return users;
 }
 
-/**
- * Met à jour un utilisateur par son ID
- */
 export async function UpdateByIdAsync(id: string, updates: Partial<User>): Promise<boolean> {
     const userRef = db.collection("users").doc(id);
     const doc = await userRef.get();
@@ -74,9 +59,6 @@ export async function UpdateByIdAsync(id: string, updates: Partial<User>): Promi
     return true;
 }
 
-/**
- * Supprime un utilisateur par son ID
- */
 export async function DeleteByIdAsync(id: string): Promise<boolean> {
     const userRef = db.collection("users").doc(id);
     const doc = await userRef.get();
@@ -92,9 +74,6 @@ export async function DeleteByIdAsync(id: string): Promise<boolean> {
     return true;
 }
 
-/**
- * Vérifie si un utilisateur existe
- */
 export async function ExistsAsync(id: string): Promise<boolean> {
     const userRef = db.collection("users").doc(id);
     const doc = await userRef.get();
@@ -102,9 +81,6 @@ export async function ExistsAsync(id: string): Promise<boolean> {
     return doc.exists;
 }
 
-/**
- * Récupère un utilisateur par son email
- */
 export async function GetByEmailAsync(email: string): Promise<User | null> {
     const usersSnapshot = await db.collection("users")
         .where("email", "==", email)
@@ -119,9 +95,6 @@ export async function GetByEmailAsync(email: string): Promise<User | null> {
     return usersSnapshot.docs[0]?.data() as User;
 }
 
-/**
- * Récupère un utilisateur par son numéro de téléphone
- */
 export async function GetByPhoneNumberAsync(phoneNumber: string): Promise<User | null> {
     const usersSnapshot = await db.collection("users")
         .where("phoneNumber", "==", phoneNumber)
@@ -136,9 +109,6 @@ export async function GetByPhoneNumberAsync(phoneNumber: string): Promise<User |
     return usersSnapshot.docs[0]?.data() as User;
 }
 
-/**
- * Récupère tous les administrateurs
- */
 export async function GetAdminsAsync(): Promise<User[]> {
     const usersSnapshot = await db.collection("users")
         .where("isAdmin", "==", true)
@@ -154,9 +124,6 @@ export async function GetAdminsAsync(): Promise<User[]> {
     return users;
 }
 
-/**
- * Récupère tous les utilisateurs actifs
- */
 export async function GetActiveUsersAsync(): Promise<User[]> {
     const usersSnapshot = await db.collection("users")
         .where("isActive", "==", true)
@@ -172,9 +139,6 @@ export async function GetActiveUsersAsync(): Promise<User[]> {
     return users;
 }
 
-/**
- * Récupère tous les utilisateurs inactifs
- */
 export async function GetInactiveUsersAsync(): Promise<User[]> {
     const usersSnapshot = await db.collection("users")
         .where("isActive", "==", false)
@@ -190,9 +154,6 @@ export async function GetInactiveUsersAsync(): Promise<User[]> {
     return users;
 }
 
-/**
- * Récupère les utilisateurs qui n'ont pas accepté les conditions
- */
 export async function GetUsersWithoutAcceptedTermsAsync(): Promise<User[]> {
     const usersSnapshot = await db.collection("users")
         .where("hasAcceptedTerms", "==", false)
@@ -208,9 +169,6 @@ export async function GetUsersWithoutAcceptedTermsAsync(): Promise<User[]> {
     return users;
 }
 
-/**
- * Active un utilisateur
- */
 export async function ActivateUserAsync(id: string): Promise<boolean> {
     const result = await UpdateByIdAsync(id, { isActive: true });
 
@@ -221,9 +179,6 @@ export async function ActivateUserAsync(id: string): Promise<boolean> {
     return result;
 }
 
-/**
- * Désactive un utilisateur
- */
 export async function DeactivateUserAsync(id: string): Promise<boolean> {
     const result = await UpdateByIdAsync(id, { isActive: false });
 
@@ -234,9 +189,6 @@ export async function DeactivateUserAsync(id: string): Promise<boolean> {
     return result;
 }
 
-/**
- * Bascule le statut actif/inactif d'un utilisateur
- */
 export async function ToggleActiveStatusAsync(id: string): Promise<boolean> {
     const user = await GetByIdAsync(id);
 
@@ -248,9 +200,6 @@ export async function ToggleActiveStatusAsync(id: string): Promise<boolean> {
     return await UpdateByIdAsync(id, { isActive: !user.isActive });
 }
 
-/**
- * Promouvoir un utilisateur en administrateur
- */
 export async function PromoteToAdminAsync(id: string): Promise<boolean> {
     const result = await UpdateByIdAsync(id, { isAdmin: true });
 
@@ -261,9 +210,6 @@ export async function PromoteToAdminAsync(id: string): Promise<boolean> {
     return result;
 }
 
-/**
- * Rétrograder un administrateur en utilisateur normal
- */
 export async function DemoteFromAdminAsync(id: string): Promise<boolean> {
     const result = await UpdateByIdAsync(id, { isAdmin: false });
 
@@ -274,9 +220,6 @@ export async function DemoteFromAdminAsync(id: string): Promise<boolean> {
     return result;
 }
 
-/**
- * Marque qu'un utilisateur a accepté les conditions
- */
 export async function AcceptTermsAsync(id: string): Promise<boolean> {
     const result = await UpdateByIdAsync(id, { hasAcceptedTerms: true });
 
@@ -287,11 +230,7 @@ export async function AcceptTermsAsync(id: string): Promise<boolean> {
     return result;
 }
 
-/**
- * Met à jour l'email d'un utilisateur
- */
 export async function UpdateEmailAsync(id: string, newEmail: string): Promise<boolean> {
-    // Vérifier si l'email n'est pas déjà utilisé
     const existingUser = await GetByEmailAsync(newEmail);
 
     if (existingUser && existingUser.id !== id) {
@@ -302,16 +241,10 @@ export async function UpdateEmailAsync(id: string, newEmail: string): Promise<bo
     return await UpdateByIdAsync(id, { email: newEmail });
 }
 
-/**
- * Met à jour le numéro de téléphone d'un utilisateur
- */
 export async function UpdatePhoneNumberAsync(id: string, newPhoneNumber: string): Promise<boolean> {
     return await UpdateByIdAsync(id, { phoneNumber: newPhoneNumber });
 }
 
-/**
- * Recherche des utilisateurs par nom ou prénom (recherche partielle)
- */
 export async function SearchByNameAsync(searchTerm: string): Promise<User[]> {
     const allUsers = await GetAllAsync();
     const searchLower = searchTerm.toLowerCase();
@@ -326,17 +259,11 @@ export async function SearchByNameAsync(searchTerm: string): Promise<User[]> {
     return filteredUsers;
 }
 
-/**
- * Compte le nombre total d'utilisateurs
- */
 export async function CountAsync(): Promise<number> {
     const usersSnapshot = await db.collection("users").get();
     return usersSnapshot.size;
 }
 
-/**
- * Compte le nombre d'administrateurs
- */
 export async function CountAdminsAsync(): Promise<number> {
     const usersSnapshot = await db.collection("users")
         .where("isAdmin", "==", true)
@@ -344,9 +271,6 @@ export async function CountAdminsAsync(): Promise<number> {
     return usersSnapshot.size;
 }
 
-/**
- * Compte le nombre d'utilisateurs actifs
- */
 export async function CountActiveUsersAsync(): Promise<number> {
     const usersSnapshot = await db.collection("users")
         .where("isActive", "==", true)
@@ -354,9 +278,6 @@ export async function CountActiveUsersAsync(): Promise<number> {
     return usersSnapshot.size;
 }
 
-/**
- * Récupère des utilisateurs avec un filtre personnalisé
- */
 export async function GetByFilterAsync(field: string, operator: FirebaseFirestore.WhereFilterOp, value: any): Promise<User[]> {
     const usersSnapshot = await db.collection("users")
         .where(field, operator, value)
